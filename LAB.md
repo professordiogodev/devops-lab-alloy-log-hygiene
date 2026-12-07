@@ -29,6 +29,8 @@ Fork this repository, clone your fork and run:
 ./setup.sh
 ```
 
+Run it **without** `sudo`.
+
 It starts a small shop service that logs far too much (the container is `hygiene-shop`) and a Loki log store on port `3197`. Alloy is defined but it has an empty pipeline: nothing flows yet.
 
 ---
