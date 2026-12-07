@@ -60,6 +60,46 @@ Open `alloy/config.alloy`. The comments are your assignment. Start with the smal
 1. `discovery.docker`, `discovery.relabel` and `loki.source.docker`: read **only** the container named `hygiene-shop`, and give every line one static label `service="shop"`.
 2. `loki.write` to `http://loki:3100/loki/api/v1/push`.
 
+<details>
+<summary>Stuck? The shape of the first pipeline, with gaps</summary>
+
+Fill in every `___`.
+
+```alloy
+discovery.docker "shop" {
+  host = "unix:///var/run/docker.sock"
+  filter {
+    name   = "name"
+    values = ["___"]
+  }
+}
+
+discovery.relabel "shop" {
+  targets = discovery.docker.shop.targets
+  rule {
+    target_label = "___"
+    replacement  = "___"
+  }
+}
+
+loki.source.docker "shop" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.shop.output
+  relabel_rules = discovery.relabel.shop.rules
+  forward_to    = [___]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "___"
+  }
+}
+```
+
+In `forward_to` goes the receiver of the next component: `loki.write.local.receiver` for now, and `loki.process.hygiene.receiver` once you add the process component in Part 3.
+
+</details>
+
 Start Alloy and reload it after each change:
 
 ```bash
@@ -86,6 +126,40 @@ Add a `loki.process` component between the source and the writer. **Order matter
 2. **`json`**: extract `level` and `route` from the JSON lines. The traceback entries are not JSON, and that is fine.
 3. **`drop`**: health checks (route `/healthz`) and every line of level `debug`.
 
+<details>
+<summary>Stuck? The shape of the process component, with gaps</summary>
+
+Point `forward_to` of your source at `loki.process.hygiene.receiver`. In Alloy strings a backslash is written twice (`\\{`).
+
+```alloy
+loki.process "hygiene" {
+  stage.multiline {
+    firstline     = "___"          // a regular expression: starts with { OR with Traceback
+    max_wait_time = "___"
+  }
+
+  stage.json {
+    expressions = { level = "___", route = "___" }
+  }
+
+  stage.drop {
+    source     = "___"             // health checks
+    expression = "___"
+  }
+
+  stage.drop {
+    source = "___"                 // debug lines
+    value  = "___"
+  }
+
+  // Part 4 and Part 5 stages go here
+
+  forward_to = [loki.write.local.receiver]
+}
+```
+
+</details>
+
 Reload and look again at Loki. The entries for errors should now contain the whole traceback in one piece.
 
 > **Think** Dropping debug lines saves money. What would you lose during an incident at 3 a.m. when you wish you had the debug lines? Name two ways to keep the option (a switch you can turn on for one service for one hour, or sending debug to a cheap short-retention store).
@@ -104,6 +178,22 @@ Now the finding that made the data-protection officer write to you. Add `replace
 
 Write each regular expression yourself, and test it on the real lines before you trust it. Remember that a `replace` stage changes the line, not only a label.
 
+<details>
+<summary>Stuck? How a replace stage works</summary>
+
+Only the part inside the **parentheses** (the capture group) is replaced, the rest of the match stays. So to keep the word `Bearer`, leave it outside the parentheses.
+
+```alloy
+stage.replace {
+  expression = "___(___)"
+  replace    = "___"
+}
+```
+
+Write one stage for each row of the table. For the e-mail: some characters, an `@`, some characters, a dot, at least two letters.
+
+</details>
+
 > **Break it** Your card pattern says "13 to 19 digits". Which other numbers in the logs have that many digits and would be redacted by mistake? Which real card numbers could your pattern miss (spaces or dashes between the groups)? Write down one false positive and one false negative.
 
 ---
@@ -113,6 +203,24 @@ Write each regular expression yourself, and test it on the real lines before you
 Loki indexes **labels** and stores everything else as plain text. Every distinct combination of label values is a separate stream. A label with thousands of values (a request id, an order id, an e-mail address) makes Loki slow and expensive.
 
 Add a `labels` stage so that the stored lines carry **only** two labels: `service` (already there) and `level` (from the extracted value). Entries that are tracebacks have no JSON level: give them `level="error"` with a `match` stage and `static_labels`. `request_id`, `order_id`, `route` and e-mail addresses must **not** become labels.
+
+<details>
+<summary>Stuck? The match and labels stages, with gaps</summary>
+
+```alloy
+stage.match {
+  selector = "{service=\"shop\"} |~ \"___\""    // only the entries that are a traceback
+  stage.static_labels {
+    values = { level = "___" }
+  }
+}
+
+stage.labels {
+  values = { ___ = "" }
+}
+```
+
+</details>
 
 Now check the "before" and "after":
 
