@@ -6,6 +6,9 @@
 | **Cost** | free on your own machine |
 | **You need** | Docker with Compose v2, curl, Python 3 and a terminal (on Windows use WSL) |
 
+> [!TIP]
+> **Read this the day before:** [`before.pdf`](before.pdf) is one page with the problem, the steps, the key ideas and the traps of this lab. It takes five minutes.
+
 ## How this lab works
 
 1. **Fork** this repository to your own GitHub account (button at the top right).
@@ -22,7 +25,7 @@
 
 ## 🎬 The situation
 
-<p align="center"><img src="assets/gifs/situation.gif?v=4ddd05b0" width="300" alt="A log line with an e-mail address and a card number is rewritten to [REDACTED-EMAIL] and [REDACTED-CARD] before it is stored"></p>
+<p align="center"><img src="assets/gifs/situation.gif?v=5be85a9e" width="300" alt="A log line with an e-mail address and a card number is rewritten to [REDACTED-EMAIL] and [REDACTED-CARD] before it is stored"></p>
 
 You have just joined the platform team of a cafe franchise. On your second day the data-protection officer forwards you a short message that landed in the inbox:
 
